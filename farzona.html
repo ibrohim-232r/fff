@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F — Farzona</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap');
+
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #f0d080;
+            --gold-pale: #ffe9a0;
+            --rose: #c0445a;
+            --rose-light: #e8708a;
+            --cream: #fdf6ee;
+            --deep: #1a0a12;
+            --ink: #2a0d1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--deep);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Cormorant Garamond', serif;
+            position: relative;
+        }
+
+        #stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: white;
+            animation: twinkle var(--dur, 3s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            50% {
+                opacity: var(--op, 0.8);
+                transform: scale(1);
+            }
+        }
+
+        .petal {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: petalFall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-60px) rotate(0deg) translateX(0px);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg) translateX(var(--drift, 40px));
+                opacity: 0;
+            }
+        }
+
+        .scene {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .letter-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            animation: floatLetter 6s ease-in-out infinite;
+        }
+
+        @keyframes floatLetter {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-18px);
+            }
+        }
+
+        .letter-glow {
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 168, 76, 0.35) 0%, rgba(192, 68, 90, 0.15) 50%, transparent 70%);
+            animation: glowPulse 4s ease-in-out infinite;
+            filter: blur(20px);
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        .letter-svg {
+            position: relative;
+            z-index: 3;
+            filter: drop-shadow(0 0 30px rgba(201, 168, 76, 0.6)) drop-shadow(0 0 60px rgba(192, 68, 90, 0.4));
+            animation: letterAppear 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes letterAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) rotate(-10deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .f-stroke {
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawF 2.5s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+        }
+
+        @keyframes drawF {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .f-fill {
+            opacity: 0;
+            animation: fillF 1s ease 2.2s forwards;
+        }
+
+        @keyframes fillF {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .orbit {
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .heart-orb {
+            position: absolute;
+            font-size: 16px;
+            animation: orbit var(--orbit-dur, 8s) linear infinite;
+            animation-delay: var(--orbit-delay, 0s);
+            top: 0;
+            left: 50%;
+            transform-origin: 0 130px;
+            margin-left: -8px;
+            filter: drop-shadow(0 0 6px rgba(192, 68, 90, 0.8));
+        }
+
+        @keyframes orbit {
+            0% {
+                transform: rotate(0deg) translateY(-130px) rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg) translateY(-130px) rotate(-360deg);
+            }
+        }
+
+        /* Name title */
+        .name-display {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3.5rem, 10vw, 7.5rem);
+            font-style: italic;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            background: linear-gradient(135deg, var(--gold-pale) 0%, var(--gold) 40%, var(--rose-light) 70%, var(--gold-pale) 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmerText 4s ease-in-out infinite, slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) 1.8s both;
+            text-align: center;
+            line-height: 1.05;
+        }
+
+        @keyframes shimmerText {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            font-size: clamp(0.85rem, 2.2vw, 1.2rem);
+            color: rgba(240, 208, 128, 0.65);
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            font-style: italic;
+            font-weight: 300;
+            margin-top: 10px;
+            animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) 2.2s both;
+            text-align: center;
+        }
+
+        .poem-wrap {
+            margin-top: 50px;
+            text-align: center;
+            animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) 2.6s both;
+        }
+
+        .poem-wrap::before,
+        .poem-wrap::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 0 auto 24px;
+        }
+
+        .poem-wrap::after {
+            margin: 24px auto 0;
+        }
+
+        .poem-line {
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            color: var(--cream);
+            font-style: italic;
+            font-weight: 300;
+            line-height: 2;
+            opacity: 0;
+            animation: fadePoem 0.8s ease forwards;
+            letter-spacing: 0.04em;
+        }
+
+        .poem-line:nth-child(1) {
+            animation-delay: 3s;
+        }
+
+        .poem-line:nth-child(2) {
+            animation-delay: 3.3s;
+        }
+
+        .poem-line:nth-child(3) {
+            animation-delay: 3.6s;
+        }
+
+        .poem-line:nth-child(4) {
+            animation-delay: 3.9s;
+        }
+
+        @keyframes fadePoem {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 0.9;
+                transform: translateY(0);
+            }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleFloat var(--dur, 8s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes particleFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: var(--op, 0.4);
+            }
+
+            33% {
+                transform: translateY(-30px) translateX(15px) scale(1.2);
+            }
+
+            66% {
+                transform: translateY(-10px) translateX(-20px) scale(0.8);
+                opacity: calc(var(--op, 0.4) * 0.5);
+            }
+        }
+
+        .ornament {
+            margin-top: 50px;
+            animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) 4.5s both;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .orn-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: ornDot 2s ease-in-out infinite;
+        }
+
+        .orn-dot:nth-child(2) {
+            animation-delay: 0.3s;
+            width: 8px;
+            height: 8px;
+            background: var(--rose);
+        }
+
+        .orn-dot:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes ornDot {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 1;
+            }
+        }
+
+        .orn-line {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .bg-radial {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(40, 8, 22, 0.8) 0%, rgba(26, 10, 18, 0.95) 60%, var(--deep) 100%);
+            pointer-events: none;
+            z-index: 0;
+            animation: bgBreath 8s ease-in-out infinite;
+        }
+
+        @keyframes bgBreath {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(10, 0, 8, 0.85) 100%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 60px auto 0;
+            width: 300px;
+            animation: slideUp 1s ease 5s both;
+        }
+
+        .section-divider span {
+            font-size: 18px;
+            animation: ornDot 3s ease-in-out infinite;
+        }
+
+        .div-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.5), transparent);
+        }
+
+        .quotes-section {
+            width: 100%;
+            max-width: 640px;
+            margin: 50px auto 0;
+            animation: slideUp 1s ease 5.3s both;
+            text-align: center;
+            position: relative;
+        }
+
+        .quotes-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: rgba(201, 168, 76, 0.5);
+            margin-bottom: 24px;
+        }
+
+        .quote-card {
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 40px;
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.06), rgba(192, 68, 90, 0.06));
+            border: 1px solid rgba(201, 168, 76, 0.15);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: border-color 0.4s;
+            overflow: hidden;
+        }
+
+        .quote-card::before {
+            content: '\201C';
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            font-size: 100px;
+            font-family: 'Playfair Display', serif;
+            color: rgba(201, 168, 76, 0.08);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .quote-card:hover {
+            border-color: rgba(201, 168, 76, 0.35);
+        }
+
+        .quote-text {
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            color: var(--cream);
+            font-style: italic;
+            font-weight: 300;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .quote-author {
+            margin-top: 14px;
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s;
+        }
+
+        .quote-card.active .quote-text,
+        .quote-card.active .quote-author {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quote-nav {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 18px;
+        }
+
+        .q-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(201, 168, 76, 0.3);
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .q-dot.active {
+            background: var(--gold);
+            transform: scale(1.5);
+        }
+
+        .riddles-section {
+            width: 100%;
+            max-width: 640px;
+            margin: 60px auto 0;
+            animation: slideUp 1s ease 5.8s both;
+        }
+
+        .riddles-label {
+            text-align: center;
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: rgba(192, 68, 90, 0.6);
+            margin-bottom: 28px;
+        }
+
+        .riddles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 500px) {
+            .riddles-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .flip-card {
+            perspective: 800px;
+            height: 130px;
+            cursor: pointer;
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+
+        .flip-card.flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front,
+        .flip-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .flip-front {
+            background: linear-gradient(135deg, rgba(192, 68, 90, 0.1), rgba(201, 168, 76, 0.05));
+            border: 1px solid rgba(192, 68, 90, 0.2);
+        }
+
+        .flip-back {
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.12), rgba(192, 68, 90, 0.08));
+            border: 1px solid rgba(201, 168, 76, 0.25);
+            transform: rotateY(180deg);
+        }
+
+        .riddle-q {
+            font-size: 0.88rem;
+            color: var(--cream);
+            font-style: italic;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .riddle-hint {
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(192, 68, 90, 0.6);
+            margin-top: 10px;
+        }
+
+        .riddle-a {
+            font-size: 1rem;
+            color: var(--gold-pale);
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+            line-height: 1.5;
+        }
+
+        .riddle-a-sub {
+            font-size: 0.7rem;
+            color: rgba(201, 168, 76, 0.6);
+            margin-top: 6px;
+            letter-spacing: 0.1em;
+        }
+
+        .page-footer {
+            margin: 70px 0 40px;
+            text-align: center;
+            animation: slideUp 1s ease 6.5s both;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(201, 168, 76, 0.3);
+            font-style: italic;
+        }
+
+        /* Special Farzona highlight */
+        .name-accent {
+            display: block;
+            font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+            letter-spacing: 0.6em;
+            color: rgba(192, 68, 90, 0.6);
+            text-transform: uppercase;
+            font-style: normal;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            margin-top: 6px;
+            animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) 2.5s both;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-radial"></div>
+    <div class="vignette"></div>
+    <div id="stars"></div>
+    <div class="particles" id="particles"></div>
+    <div id="petals"></div>
+
+    <div class="scene">
+        <div class="letter-wrap">
+            <div class="letter-glow"></div>
+
+            <div class="orbit">
+                <div class="heart-orb" style="--orbit-dur:7s; --orbit-delay:0s;">🌹</div>
+                <div class="heart-orb" style="--orbit-dur:9s; --orbit-delay:-3s;">💛</div>
+                <div class="heart-orb" style="--orbit-dur:11s; --orbit-delay:-6s;">✨</div>
+            </div>
+
+            <svg class="letter-svg" width="160" height="200" viewBox="0 0 160 200" fill="none"
+                xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="goldGrad" x1="0" y1="0" x2="160" y2="200" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#ffe9a0" />
+                        <stop offset="40%" stop-color="#c9a84c" />
+                        <stop offset="70%" stop-color="#e8708a" />
+                        <stop offset="100%" stop-color="#ffe9a0" />
+                    </linearGradient>
+                    <linearGradient id="strokeGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffe9a0" />
+                        <stop offset="50%" stop-color="#c9a84c" />
+                        <stop offset="100%" stop-color="#c0445a" />
+                    </linearGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="3" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+                <path class="f-fill" d="M30 20 L130 20 L130 50 L65 50 L65 90 L120 90 L120 118 L65 118 L65 180 L30 180 Z"
+                    fill="url(#goldGrad)" opacity="0.15" />
+                <path class="f-stroke" d="M30 20 L130 20 L130 50 L65 50 L65 90 L120 90 L120 118 L65 118 L65 180 L30 180"
+                    stroke="url(#strokeGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" filter="url(#glow)" />
+                <circle cx="30" cy="20" r="5" fill="#ffe9a0" opacity="0"
+                    style="animation: fillF 0.5s ease 2.8s forwards" />
+                <circle cx="30" cy="180" r="5" fill="#c0445a" opacity="0"
+                    style="animation: fillF 0.5s ease 3.0s forwards" />
+                <circle cx="130" cy="20" r="5" fill="#ffe9a0" opacity="0"
+                    style="animation: fillF 0.5s ease 2.9s forwards" />
+            </svg>
+
+        </div>
+
+        <h1 class="name-display">Farzona</h1>
+        <span class="name-accent">Фарзона · فرزانه · Мудрая</span>
+        <p class="subtitle">Иброхим & Фарзона · Навсегда · Pour toujours</p>
+
+        <div class="poem-wrap">
+            <p class="poem-line">В твоём имени — звук весенней воды,</p>
+            <p class="poem-line">В твоих глазах — тысяча звёзд без следа.</p>
+            <p class="poem-line">Фарзона — мудрость, нежность и свет,</p>
+            <p class="poem-line">Ты — мой единственный, вечный ответ.</p>
+        </div>
+
+        <div class="ornament">
+            <div class="orn-line"></div>
+            <div class="orn-dot"></div>
+            <div class="orn-dot"></div>
+            <div class="orn-dot"></div>
+            <div class="orn-line"></div>
+        </div>
+
+        <div class="section-divider">
+            <div class="div-line"></div>
+            <span>✦</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="quotes-section">
+            <p class="quotes-label">Слова о любви — для Фарзоны</p>
+            <div class="quote-card active" id="quoteCard">
+                <p class="quote-text" id="quoteText"></p>
+                <p class="quote-author" id="quoteAuthor"></p>
+            </div>
+            <div class="quote-nav" id="quoteNav"></div>
+        </div>
+
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>❋</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="riddles-section">
+            <p class="riddles-label">Загадки для Фарзоны · нажми чтобы узнать ответ</p>
+            <div class="riddles-grid" id="riddlesGrid"></div>
+        </div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 5: ПИСЬМО ДЛЯ ФАРЗОНЫ         -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>✉</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="letter-section">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Письмо · Только для тебя</p>
+            <div class="letter-paper">
+                <p class="letter-greeting">Дорогая Фарзона,</p>
+                <div class="letter-line"></div>
+                <p class="letter-body">
+                    Есть вещи, которые сложно сказать вслух — они живут где-то между словами,
+                    в паузах и взглядах. Я пишу это, чтобы ты знала: ты не просто часть моего дня,
+                    ты — причина, по которой этот день вообще имеет смысл.<br><br>
+                    Когда ты рядом — тишина звучит теплее. Когда тебя нет — я думаю о том,
+                    как расскажу тебе что-нибудь смешное или важное. Ты стала моим первым человеком.<br><br>
+                    Твоё имя означает мудрость. И ты действительно мудрая — ты умеешь видеть суть вещей,
+                    умеешь быть настоящей. Это редко. Это бесценно. Это ты.
+                </p>
+                <div class="letter-line"></div>
+                <p class="letter-closing">С любовью · Твой Иброхим 🌹</p>
+            </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 6: ОБЕЩАНИЯ                    -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>🤝</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="promises-section">
+            <p class="riddles-label" style="color:rgba(192,68,90,0.7);">Мои обещания · Фарзоне · Навсегда</p>
+            <div class="promise-list">
+                <div class="promise-item">
+                    <span class="promise-icon">🌅</span>
+                    <p class="promise-text">Я обещаю встречать каждое утро с мыслью о тебе — и засыпать с
+                        благодарностью, что ты есть.</p>
+                </div>
+                <div class="promise-item">
+                    <span class="promise-icon">👂</span>
+                    <p class="promise-text">Я обещаю слушать тебя — не только слова, но и то, что между ними. Всегда.
+                    </p>
+                </div>
+                <div class="promise-item">
+                    <span class="promise-icon">🛡️</span>
+                    <p class="promise-text">Я обещаю быть рядом — в радости и в сложные дни. Ты никогда не будешь одна.
+                    </p>
+                </div>
+                <div class="promise-item">
+                    <span class="promise-icon">🌱</span>
+                    <p class="promise-text">Я обещаю расти вместе с тобой — меняться, учиться и становиться лучше ради
+                        нас.</p>
+                </div>
+                <div class="promise-item">
+                    <span class="promise-icon">💛</span>
+                    <p class="promise-text">Я обещаю любить тебя — не идеальную, а настоящую. Именно такую, какая ты
+                        есть.</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 7: МУЗЫКАЛЬНОЕ ПОСЛАНИЕ        -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>🎵</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="music-section">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Наша песня · Звучит для тебя</p>
+            <div class="music-player">
+                <div class="music-note-bg">♪</div>
+                <p class="music-song-title">«Фарзона» — наша мелодия</p>
+                <p class="music-artist">только для двоих · бесконечно</p>
+                <div class="music-bars" id="musicBars"></div>
+                <p class="music-dedication">
+                    Есть мелодия, которую я слышу, когда думаю о тебе.<br>
+                    Она без слов, но в ней — всё.<br>
+                    Это ты. Это мы.
+                </p>
+            </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 8: ЗВЁЗДНЫЕ ПОЖЕЛАНИЯ          -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>🌠</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="starwish-section">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Пожелания · Как звёзды — всегда с тобой</p>
+            <div class="starwish-grid">
+                <div class="starwish-card"><span class="starwish-emoji">🌙</span>
+                    <p class="starwish-text">Пусть каждая ночь будет спокойной и тёплой</p>
+                </div>
+                <div class="starwish-card"><span class="starwish-emoji">☀️</span>
+                    <p class="starwish-text">Пусть каждое утро начинается с улыбки</p>
+                </div>
+                <div class="starwish-card"><span class="starwish-emoji">🌸</span>
+                    <p class="starwish-text">Пусть весна всегда живёт в твоём сердце</p>
+                </div>
+                <div class="starwish-card"><span class="starwish-emoji">💫</span>
+                    <p class="starwish-text">Пусть мечты сбываются быстрее, чем ждёшь</p>
+                </div>
+                <div class="starwish-card"><span class="starwish-emoji">🍀</span>
+                    <p class="starwish-text">Пусть удача всегда идёт рядом с тобой</p>
+                </div>
+                <div class="starwish-card"><span class="starwish-emoji">❤️</span>
+                    <p class="starwish-text">Пусть любовь согревает тебя каждый день</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 9: КАРТА МЕСТ                  -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>📍</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div style="width:100%;max-width:640px;margin:60px auto 0;animation:slideUp 1s ease 7.6s both;">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Наши места · Где живут воспоминания</p>
+            <div id="placesGrid" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 10: ВОПРОС — ОТВЕТ «О НАС»     -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>💬</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div style="width:100%;max-width:640px;margin:60px auto 0;animation:slideUp 1s ease 7.8s both;">
+            <p class="riddles-label" style="color:rgba(192,68,90,0.7);">Вопросы · которые я задаю себе о нас</p>
+            <div id="qaList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 11: СЧАСТЛИВЫЕ ЧИСЛА           -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>∞</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div style="width:100%;max-width:640px;margin:60px auto 0;animation:slideUp 1s ease 8s both;text-align:center;">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Цифры нашей любви</p>
+            <div id="numbersGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;"></div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- СЕКЦИЯ 12: БЕСКОНЕЧНАЯ ЛЕНТА СЛОВ     -->
+        <!-- ══════════════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>✨</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div style="width:100%;margin:50px auto 0;overflow:hidden;animation:slideUp 1s ease 8.2s both;">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Слова о тебе · бесконечно</p>
+            <div
+                style="position:relative;overflow:hidden;padding:16px 0;border-top:1px solid rgba(201,168,76,0.1);border-bottom:1px solid rgba(201,168,76,0.1);">
+                <div id="marqueeInner"
+                    style="display:flex;gap:40px;white-space:nowrap;animation:marqueeScroll 22s linear infinite;width:max-content;">
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes marqueeScroll {
+                0% {
+                    transform: translateX(0);
+                }
+
+                100% {
+                    transform: translateX(-50%);
+                }
+            }
+
+            .place-card {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: 16px 20px;
+                border: 1px solid rgba(201, 168, 76, 0.12);
+                border-radius: 3px;
+                background: linear-gradient(135deg, rgba(201, 168, 76, 0.05), rgba(192, 68, 90, 0.03));
+                transition: border-color .35s, transform .35s;
+            }
+
+            .place-card:hover {
+                border-color: rgba(201, 168, 76, 0.3);
+                transform: translateX(6px);
+            }
+
+            .place-pin {
+                font-size: 1.6rem;
+                flex-shrink: 0;
+            }
+
+            .place-name {
+                font-family: 'Playfair Display', serif;
+                font-style: italic;
+                font-size: 1rem;
+                color: var(--gold-pale);
+                margin-bottom: 4px;
+            }
+
+            .place-desc {
+                font-size: .82rem;
+                font-style: italic;
+                color: rgba(253, 246, 238, .55);
+                line-height: 1.6;
+            }
+
+            .qa-item {
+                border: 1px solid rgba(192, 68, 90, 0.12);
+                border-radius: 3px;
+                overflow: hidden;
+                cursor: pointer;
+            }
+
+            .qa-q {
+                padding: 14px 18px;
+                font-size: .9rem;
+                font-style: italic;
+                color: rgba(253, 246, 238, .75);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: linear-gradient(135deg, rgba(192, 68, 90, 0.06), rgba(201, 168, 76, 0.03));
+                transition: background .3s;
+                gap: 12px;
+            }
+
+            .qa-item:hover .qa-q {
+                background: linear-gradient(135deg, rgba(192, 68, 90, 0.12), rgba(201, 168, 76, 0.06));
+            }
+
+            .qa-arrow {
+                font-size: .7rem;
+                color: var(--rose-light);
+                transition: transform .4s;
+                flex-shrink: 0;
+            }
+
+            .qa-item.open .qa-arrow {
+                transform: rotate(180deg);
+            }
+
+            .qa-a {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height .45s cubic-bezier(.4, 0, .2, 1), opacity .4s;
+                opacity: 0;
+                padding: 0 18px;
+                font-size: .88rem;
+                font-style: italic;
+                color: rgba(253, 246, 238, .6);
+                line-height: 1.9;
+                background: linear-gradient(135deg, rgba(201, 168, 76, 0.04), rgba(192, 68, 90, 0.02));
+            }
+
+            .qa-item.open .qa-a {
+                max-height: 120px;
+                opacity: 1;
+                padding: 14px 18px;
+            }
+
+            .num-card {
+                border: 1px solid rgba(201, 168, 76, 0.15);
+                border-radius: 3px;
+                padding: 22px 10px;
+                text-align: center;
+                background: linear-gradient(135deg, rgba(201, 168, 76, 0.06), rgba(192, 68, 90, 0.04));
+                transition: transform .4s, border-color .4s;
+            }
+
+            .num-card:hover {
+                transform: translateY(-4px);
+                border-color: rgba(201, 168, 76, 0.3);
+            }
+
+            .num-val {
+                font-family: 'Playfair Display', serif;
+                font-size: clamp(1.8rem, 5vw, 2.8rem);
+                font-weight: 900;
+                font-style: italic;
+                background: linear-gradient(135deg, #ffe9a0, #c9a84c 45%, #e8708a 80%, #ffe9a0 100%);
+                background-size: 200% 200%;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                animation: shimmerText 4s ease-in-out infinite;
+                line-height: 1;
+            }
+
+            .num-label {
+                font-size: .65rem;
+                letter-spacing: .25em;
+                text-transform: uppercase;
+                color: rgba(201, 168, 76, .5);
+                margin-top: 8px;
+            }
+
+            .marquee-word {
+                font-family: 'Playfair Display', serif;
+                font-style: italic;
+                font-size: clamp(.9rem, 2.5vw, 1.15rem);
+                color: var(--gold);
+                opacity: .6;
+                letter-spacing: .05em;
+                flex-shrink: 0;
+            }
+
+            .marquee-sep {
+                color: var(--rose);
+                opacity: .4;
+                font-size: .7rem;
+                flex-shrink: 0;
+                align-self: center;
+            }
+        </style>
+
+        <script>
+            // Places
+            const places = [
+                { pin: '🏙️', name: 'Первое место встречи', desc: 'Там, где всё началось. Этот уголок теперь навсегда наш.' },
+                { pin: '🌿', name: 'Парк, где мы гуляли', desc: 'Дорожки, которые помнят наши шаги и первые разговоры.' },
+                { pin: '☕', name: 'Наше любимое кафе', desc: 'Тепло чашки, тепло рядом — лучшее сочетание.' },
+                { pin: '🌅', name: 'Место, где мы смотрели закат', desc: 'Небо было розовым. Ты была рядом. Больше ничего не нужно.' },
+            ];
+            const pg = document.getElementById('placesGrid');
+            places.forEach(p => {
+                const d = document.createElement('div');
+                d.className = 'place-card';
+                d.innerHTML = `<span class="place-pin">${p.pin}</span><div><p class="place-name">${p.name}</p><p class="place-desc">${p.desc}</p></div>`;
+                pg.appendChild(d);
+            });
+
+            // Q&A
+            const qas = [
+                { q: 'Что я чувствую, когда ты рядом?', a: 'Спокойствие. Радость. Полноту. Как будто мир встаёт на своё место — и больше ничего не нужно искать.' },
+                { q: 'За что я люблю тебя больше всего?', a: 'За то, что ты настоящая. Не притворяешься, не надеваешь масок. Твоя искренность — редкий подарок.' },
+                { q: 'Что я хочу для нас?', a: 'Много тихих вечеров. Много смеха. Путешествий, открытий и роста — вместе, рука в руке.' },
+                { q: 'Как ты изменила мою жизнь?', a: 'Ты научила меня замечать мелкие радости. С тобой даже обычный день становится особенным.' },
+            ];
+            const ql = document.getElementById('qaList');
+            qas.forEach(qa => {
+                const item = document.createElement('div');
+                item.className = 'qa-item';
+                item.innerHTML = `<div class="qa-q">${qa.q}<span class="qa-arrow">▼</span></div><div class="qa-a">${qa.a}</div>`;
+                item.addEventListener('click', () => {
+                    const wasOpen = item.classList.contains('open');
+                    document.querySelectorAll('.qa-item').forEach(el => el.classList.remove('open'));
+                    if (!wasOpen) item.classList.add('open');
+                });
+                ql.appendChild(item);
+            });
+
+            // Numbers
+            const nums = [
+                { val: '∞', label: 'Дней впереди' },
+                { val: '1', label: 'Единственная' },
+                { val: '24/7', label: 'В моих мыслях' },
+                { val: '💛', label: 'Моё сердце' },
+                { val: '100%', label: 'Моя любовь' },
+                { val: '✦', label: 'Моя звезда' },
+            ];
+            const ng = document.getElementById('numbersGrid');
+            nums.forEach(n => {
+                const c = document.createElement('div');
+                c.className = 'num-card';
+                c.innerHTML = `<div class="num-val">${n.val}</div><p class="num-label">${n.label}</p>`;
+                ng.appendChild(c);
+            });
+
+            // Marquee
+            const words = ['Мудрая', 'Нежная', 'Красивая', 'Настоящая', 'Любимая', 'Тёплая', 'Светлая', 'Добрая', 'Особенная', 'Единственная', 'Фарзона', 'Моя'];
+            const mi = document.getElementById('marqueeInner');
+            // duplicate for seamless loop
+            [words, words].forEach(set => {
+                set.forEach((w, i) => {
+                    const span = document.createElement('span');
+                    span.className = 'marquee-word';
+                    span.textContent = w;
+                    mi.appendChild(span);
+                    const sep = document.createElement('span');
+                    sep.className = 'marquee-sep';
+                    sep.textContent = '✦';
+                    mi.appendChild(sep);
+                });
+            });
+        </script>
+
+        <div class="page-footer">
+            <p class="footer-text">Иброхим & Фарзона · Навсегда</p>
+        </div>
+        <!-- ═══════════════════════════════════════════════════
+             ВСТАВЬ ЭТОТ БЛОК ПЕРЕД <div class="page-footer">
+             ═══════════════════════════════════════════════════ -->
+
+        <!-- СТИЛИ — вставь в <style> в <head> оригинала -->
+        <style>
+            /* ── COUNTER ── */
+            .counter-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 5.8s both;
+            }
+
+            .counter-box {
+                border: 1px solid rgba(201, 168, 76, 0.2);
+                border-radius: 4px;
+                background: linear-gradient(135deg, rgba(201, 168, 76, 0.07), rgba(192, 68, 90, 0.05));
+                padding: 32px 20px;
+                text-align: center;
+            }
+
+            .counter-nums {
+                display: flex;
+                justify-content: center;
+                gap: 24px;
+                margin-bottom: 16px;
+                flex-wrap: wrap;
+            }
+
+            .c-unit {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .c-num {
+                font-family: 'Playfair Display', serif;
+                font-size: clamp(2.2rem, 7vw, 3.8rem);
+                font-weight: 900;
+                font-style: italic;
+                background: linear-gradient(135deg, #ffe9a0 0%, #c9a84c 45%, #e8708a 80%, #ffe9a0 100%);
+                background-size: 200% 200%;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                animation: shimmerText 4s ease-in-out infinite;
+                line-height: 1;
+            }
+
+            .c-lbl {
+                font-size: 0.65rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: rgba(201, 168, 76, 0.55);
+                margin-top: 6px;
+            }
+
+            .counter-sub {
+                font-size: 0.9rem;
+                font-style: italic;
+                color: rgba(253, 246, 238, 0.6);
+                letter-spacing: 0.06em;
+            }
+
+            .date-row {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                justify-content: center;
+                margin-top: 20px;
+                flex-wrap: wrap;
+            }
+
+            .date-row label {
+                font-size: 0.75rem;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: rgba(201, 168, 76, 0.5);
+            }
+
+            .date-row input[type=date] {
+                background: rgba(201, 168, 76, 0.08);
+                border: 1px solid rgba(201, 168, 76, 0.2);
+                border-radius: 3px;
+                color: var(--cream);
+                padding: 6px 10px;
+                font-family: 'Cormorant Garamond', serif;
+                font-size: 0.9rem;
+                outline: none;
+                cursor: pointer;
+            }
+
+            .date-row input:focus {
+                border-color: rgba(201, 168, 76, 0.5);
+            }
+
+            /* ── TIMELINE ── */
+            .timeline-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 6s both;
+            }
+
+            .timeline {
+                position: relative;
+                padding-left: 28px;
+            }
+
+            .timeline::before {
+                content: '';
+                position: absolute;
+                left: 10px;
+                top: 0;
+                bottom: 0;
+                width: 1px;
+                background: linear-gradient(180deg, transparent, rgba(201, 168, 76, 0.4), rgba(192, 68, 90, 0.4), transparent);
+            }
+
+            .tl-item {
+                position: relative;
+                margin-bottom: 28px;
+                cursor: pointer;
+            }
+
+            .tl-dot {
+                position: absolute;
+                left: -23px;
+                top: 4px;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                border: 2px solid rgba(201, 168, 76, 0.5);
+                background: var(--deep);
+                transition: background 0.3s, border-color 0.3s, transform 0.3s;
+            }
+
+            .tl-item:hover .tl-dot,
+            .tl-item.open .tl-dot {
+                background: var(--gold);
+                border-color: var(--gold);
+                transform: scale(1.3);
+            }
+
+            .tl-head {
+                display: flex;
+                align-items: baseline;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .tl-date {
+                font-size: 0.7rem;
+                letter-spacing: 0.25em;
+                text-transform: uppercase;
+                color: rgba(201, 168, 76, 0.55);
+                min-width: fit-content;
+            }
+
+            .tl-title {
+                font-size: 1rem;
+                font-style: italic;
+                color: var(--cream);
+            }
+
+            .tl-body {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s;
+                opacity: 0;
+                font-size: 0.88rem;
+                color: rgba(253, 246, 238, 0.65);
+                font-style: italic;
+                line-height: 1.8;
+                padding-left: 2px;
+            }
+
+            .tl-item.open .tl-body {
+                max-height: 120px;
+                opacity: 1;
+                margin-top: 8px;
+            }
+
+            .tl-emoji {
+                font-size: 14px;
+                margin-right: 4px;
+            }
+
+            /* ── REASONS ── */
+            .reasons-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 6.2s both;
+            }
+
+            .reasons-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 14px;
+            }
+
+            .reason-card {
+                border: 1px solid rgba(201, 168, 76, 0.15);
+                border-radius: 3px;
+                padding: 18px 16px;
+                text-align: center;
+                background: linear-gradient(135deg, rgba(192, 68, 90, 0.06), rgba(201, 168, 76, 0.04));
+                transition: border-color 0.35s, transform 0.35s;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .reason-card::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at 50% 0%, rgba(201, 168, 76, 0.08) 0%, transparent 70%);
+                opacity: 0;
+                transition: opacity 0.4s;
+            }
+
+            .reason-card:hover {
+                border-color: rgba(201, 168, 76, 0.35);
+                transform: translateY(-3px);
+            }
+
+            .reason-card:hover::after {
+                opacity: 1;
+            }
+
+            .reason-num {
+                font-family: 'Playfair Display', serif;
+                font-size: 2rem;
+                font-weight: 900;
+                font-style: italic;
+                background: linear-gradient(135deg, #ffe9a0, #c9a84c, #e8708a);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                line-height: 1;
+                margin-bottom: 8px;
+                display: block;
+            }
+
+            .reason-text {
+                font-size: 0.88rem;
+                font-style: italic;
+                color: rgba(253, 246, 238, 0.7);
+                line-height: 1.6;
+            }
+
+            /* ── WISH ── */
+            .wish-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 6.5s both;
+            }
+
+            .wish-box {
+                border: 1px solid rgba(192, 68, 90, 0.2);
+                border-radius: 4px;
+                background: linear-gradient(135deg, rgba(192, 68, 90, 0.07), rgba(201, 168, 76, 0.05));
+                padding: 36px 28px;
+                text-align: center;
+            }
+
+            .wish-title {
+                font-family: 'Playfair Display', serif;
+                font-size: clamp(1.1rem, 3vw, 1.5rem);
+                font-style: italic;
+                font-weight: 900;
+                background: linear-gradient(135deg, #ffe9a0, #c9a84c 50%, #e8708a);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                margin-bottom: 16px;
+            }
+
+            .wish-text {
+                font-size: clamp(0.88rem, 2vw, 1rem);
+                font-style: italic;
+                color: rgba(253, 246, 238, 0.7);
+                line-height: 2;
+            }
+
+            .wish-sign {
+                margin-top: 18px;
+                font-size: 0.72rem;
+                letter-spacing: 0.35em;
+                text-transform: uppercase;
+                color: rgba(201, 168, 76, 0.4);
+            }
+
+            /* ── LETTER ── */
+            .letter-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 6.8s both;
+            }
+
+            .letter-paper {
+                border: 1px solid rgba(201, 168, 76, 0.2);
+                border-radius: 4px;
+                background: linear-gradient(160deg, rgba(201, 168, 76, 0.06) 0%, rgba(192, 68, 90, 0.04) 100%);
+                padding: 36px 32px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .letter-paper::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, transparent, var(--gold), var(--rose), var(--gold), transparent);
+            }
+
+            .letter-greeting {
+                font-family: 'Playfair Display', serif;
+                font-size: clamp(1.1rem, 3vw, 1.4rem);
+                font-style: italic;
+                color: var(--gold-pale);
+                margin-bottom: 20px;
+            }
+
+            .letter-body {
+                font-size: clamp(0.9rem, 2vw, 1.05rem);
+                font-style: italic;
+                color: rgba(253, 246, 238, 0.75);
+                line-height: 2.1;
+                font-weight: 300;
+            }
+
+            .letter-closing {
+                margin-top: 24px;
+                font-family: 'Playfair Display', serif;
+                font-style: italic;
+                font-size: 1.1rem;
+                background: linear-gradient(135deg, #ffe9a0, #c9a84c 50%, #e8708a);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .letter-line {
+                width: 100%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.2), transparent);
+                margin: 18px 0;
+            }
+
+            /* ── PROMISES ── */
+            .promises-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 7s both;
+            }
+
+            .promise-list {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .promise-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 16px 20px;
+                border: 1px solid rgba(192, 68, 90, 0.15);
+                border-radius: 3px;
+                background: linear-gradient(135deg, rgba(192, 68, 90, 0.05), rgba(201, 168, 76, 0.03));
+                transition: border-color 0.35s, transform 0.35s;
+                cursor: default;
+            }
+
+            .promise-item:hover {
+                border-color: rgba(192, 68, 90, 0.35);
+                transform: translateX(6px);
+            }
+
+            .promise-icon {
+                font-size: 1.3rem;
+                flex-shrink: 0;
+                margin-top: 2px;
+            }
+
+            .promise-text {
+                font-size: clamp(0.88rem, 2vw, 1rem);
+                font-style: italic;
+                color: rgba(253, 246, 238, 0.75);
+                line-height: 1.7;
+                font-weight: 300;
+            }
+
+            /* ── MUSIC ── */
+            .music-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 7.2s both;
+                text-align: center;
+            }
+
+            .music-player {
+                border: 1px solid rgba(201, 168, 76, 0.2);
+                border-radius: 4px;
+                background: linear-gradient(135deg, rgba(201, 168, 76, 0.06), rgba(192, 68, 90, 0.06));
+                padding: 28px 24px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .music-note-bg {
+                position: absolute;
+                font-size: 120px;
+                opacity: 0.04;
+                top: -20px;
+                right: -10px;
+                pointer-events: none;
+                line-height: 1;
+            }
+
+            .music-song-title {
+                font-family: 'Playfair Display', serif;
+                font-size: clamp(1rem, 2.5vw, 1.3rem);
+                font-style: italic;
+                color: var(--gold-pale);
+                margin-bottom: 6px;
+            }
+
+            .music-artist {
+                font-size: 0.72rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: rgba(201, 168, 76, 0.5);
+                margin-bottom: 20px;
+            }
+
+            .music-bars {
+                display: flex;
+                align-items: flex-end;
+                justify-content: center;
+                gap: 4px;
+                height: 40px;
+                margin-bottom: 16px;
+            }
+
+            .music-bar {
+                width: 5px;
+                border-radius: 3px;
+                background: linear-gradient(to top, var(--rose), var(--gold));
+                animation: barDance var(--bar-dur, 0.8s) ease-in-out infinite alternate;
+                animation-delay: var(--bar-delay, 0s);
+            }
+
+            @keyframes barDance {
+                from {
+                    height: var(--bar-min, 8px);
+                    opacity: 0.5;
+                }
+
+                to {
+                    height: var(--bar-max, 36px);
+                    opacity: 1;
+                }
+            }
+
+            .music-dedication {
+                font-size: 0.88rem;
+                font-style: italic;
+                color: rgba(253, 246, 238, 0.6);
+                line-height: 1.8;
+            }
+
+            /* ── STARS WISH ── */
+            .starwish-section {
+                width: 100%;
+                max-width: 640px;
+                margin: 60px auto 0;
+                animation: slideUp 1s ease 7.4s both;
+            }
+
+            .starwish-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+            }
+
+            @media(max-width:480px) {
+                .starwish-grid {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+
+            .starwish-card {
+                border: 1px solid rgba(201, 168, 76, 0.12);
+                border-radius: 3px;
+                padding: 20px 14px;
+                text-align: center;
+                background: linear-gradient(135deg, rgba(201, 168, 76, 0.05), rgba(192, 68, 90, 0.03));
+                transition: transform 0.4s, border-color 0.4s;
+                cursor: default;
+            }
+
+            .starwish-card:hover {
+                transform: translateY(-4px) scale(1.02);
+                border-color: rgba(201, 168, 76, 0.3);
+            }
+
+            .starwish-emoji {
+                font-size: 1.8rem;
+                display: block;
+                margin-bottom: 10px;
+            }
+
+            .starwish-text {
+                font-size: 0.83rem;
+                font-style: italic;
+                color: rgba(253, 246, 238, 0.65);
+                line-height: 1.6;
+            }
+        </style>
+
+
+        <!-- ══════════════════════════════ -->
+        <!-- СЕКЦИЯ 1: СЧЁТЧИК ДНЕЙ ВМЕСТЕ -->
+        <!-- ══════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>⏳</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="counter-section">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Мы вместе · Счётчик дней</p>
+            <div class="counter-box">
+                <div class="counter-nums">
+                    <div class="c-unit"><span class="c-num" id="cDays">0</span><span class="c-lbl">дней</span></div>
+                    <div class="c-unit"><span class="c-num" id="cHours">0</span><span class="c-lbl">часов</span></div>
+                    <div class="c-unit"><span class="c-num" id="cMin">0</span><span class="c-lbl">минут</span></div>
+                    <div class="c-unit"><span class="c-num" id="cSec">0</span><span class="c-lbl">секунд</span></div>
+                </div>
+                <p class="counter-sub" id="cMsg">вместе с Фарзоной</p>
+                <div class="date-row">
+                    <label>Наш день:</label>
+                    <input type="date" id="startDate" />
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════ -->
+        <!-- СЕКЦИЯ 2: ТАЙМЛАЙН ВОСПОМИНАНИЙ -->
+        <!-- ═══════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>✦</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="timeline-section">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Наши моменты · нажми чтобы раскрыть</p>
+            <div class="timeline" id="timeline"></div>
+        </div>
+
+
+        <!-- ═════════════════════════════ -->
+        <!-- СЕКЦИЯ 3: ПРИЧИНЫ ЛЮБИТЬ -->
+        <!-- ═════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>❋</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="reasons-section">
+            <p class="riddles-label" style="color:rgba(201,168,76,0.6);">Причины любить Фарзону · их бесконечно</p>
+            <div class="reasons-grid" id="reasonsGrid"></div>
+        </div>
+
+
+        <!-- ════════════════════════════ -->
+        <!-- СЕКЦИЯ 4: ФИНАЛЬНОЕ ПОЖЕЛАНИЕ -->
+        <!-- ════════════════════════════ -->
+        <div class="section-divider" style="margin-top:50px;">
+            <div class="div-line"></div>
+            <span>🌹</span>
+            <div class="div-line"></div>
+        </div>
+
+        <div class="wish-section">
+            <div class="wish-box">
+                <p class="wish-title">Фарзона, ты — моё всё</p>
+                <p class="wish-text">
+                    Пусть каждое утро начинается с твоей улыбки,<br>
+                    каждый вечер — с тишины рядом с тобой.<br>
+                    Пусть мир будет добр к тебе так же,<br>
+                    как ты добра к этому миру.
+                </p>
+                <p class="wish-sign">Иброхим · Навсегда · Pour toujours</p>
+            </div>
+        </div>
+
+
+        <!-- СКРИПТ — вставь в конец <body>, после существующего <script> -->
+        <script>
+            // ── ДАННЫЕ ТАЙМЛАЙНА (меняй под свою историю) ──
+            const tlData = [
+                { date: "Первый взгляд", title: "Момент, когда всё изменилось", emoji: "🌟", body: "Было что-то в воздухе. Взгляды встретились — и мир стал другим. Это был первый день остального." },
+                { date: "Первый разговор", title: "Слова, которые я не забуду", emoji: "💬", body: "Ты говорила, и я слушал — как будто слышал музыку впервые. Каждое твоё слово оседало в памяти навсегда." },
+                { date: "Первая прогулка", title: "Рядом — уже не одиноко", emoji: "🌸", body: "Улицы, которые я знал наизусть, стали другими. С тобой рядом каждый шаг ощущался как открытие." },
+                { date: "«Я люблю тебя»", title: "Три слова, изменившие всё", emoji: "❤️", body: "Сердце замерло. Эти слова повисли в воздухе — и с тех пор не уходят. Никогда." },
+                { date: "Сегодня", title: "Каждый день — наш лучший день", emoji: "✨", body: "Время идёт, но чувства только растут. Фарзона — ты мой сегодняшний день, и все дни после него." },
+            ];
+
+            // ── ДАННЫЕ ПРИЧИН (добавляй сколько хочешь) ──
+            const reasons = [
+                { n: "01", t: "Твоя улыбка освещает комнату" },
+                { n: "02", t: "Твоя мудрость удивляет меня каждый день" },
+                { n: "03", t: "Твоя нежность — моя сила" },
+                { n: "04", t: "Ты смеёшься — и мне хорошо" },
+                { n: "05", t: "Ты честна и настоящая" },
+                { n: "06", t: "Ты делаешь мир добрее" },
+            ];
+
+            // Строим таймлайн
+            const tl = document.getElementById('timeline');
+            tlData.forEach(d => {
+                const item = document.createElement('div');
+                item.className = 'tl-item';
+                item.innerHTML = `<div class="tl-dot"></div>
+                    <div class="tl-head"><span class="tl-date">${d.date}</span><span class="tl-title"><span class="tl-emoji">${d.emoji}</span>${d.title}</span></div>
+                    <div class="tl-body">${d.body}</div>`;
+                item.addEventListener('click', () => {
+                    const wasOpen = item.classList.contains('open');
+                    document.querySelectorAll('.tl-item').forEach(el => el.classList.remove('open'));
+                    if (!wasOpen) item.classList.add('open');
+                });
+                tl.appendChild(item);
+            });
+
+            // Строим карточки причин
+            const rg = document.getElementById('reasonsGrid');
+            reasons.forEach(r => {
+                const c = document.createElement('div');
+                c.className = 'reason-card';
+                c.innerHTML = `<span class="reason-num">${r.n}</span><p class="reason-text">${r.t}</p>`;
+                rg.appendChild(c);
+            });
+
+            // Счётчик дней
+            const dateInp = document.getElementById('startDate');
+            const saved = localStorage.getItem('farzonaDate');
+            if (saved) dateInp.value = saved;
+
+            function tick() {
+                const val = dateInp.value;
+                if (!val) { document.getElementById('cMsg').textContent = 'Выбери нашу дату ↑'; return; }
+                const start = new Date(val);
+                const now = new Date();
+                const diff = now - start;
+                if (diff < 0) { document.getElementById('cMsg').textContent = 'Дата в будущем — ждём!'; return; }
+                document.getElementById('cDays').textContent = Math.floor(diff / 86400000);
+                document.getElementById('cHours').textContent = Math.floor((diff % 86400000) / 3600000);
+                document.getElementById('cMin').textContent = Math.floor((diff % 3600000) / 60000);
+                document.getElementById('cSec').textContent = Math.floor((diff % 60000) / 1000);
+                document.getElementById('cMsg').textContent = 'счастливых мгновений с Фарзоной';
+            }
+
+            dateInp.addEventListener('change', () => {
+                localStorage.setItem('farzonaDate', dateInp.value);
+                tick();
+            });
+            tick();
+            setInterval(tick, 1000);
+        </script>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+    </div>
+
+    <script>
+        // Stars
+        const starsEl = document.getElementById('stars');
+        for (let i = 0; i < 200; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            const size = Math.random() * 2.5 + 0.5;
+            s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;--dur:${2 + Math.random() * 5}s;--delay:${Math.random() * 6}s;--op:${0.3 + Math.random() * 0.7};`;
+            starsEl.appendChild(s);
+        }
+
+        // Particles
+        const particlesEl = document.getElementById('particles');
+        const pColors = ['rgba(201,168,76,0.5)', 'rgba(192,68,90,0.5)', 'rgba(240,208,128,0.4)', 'rgba(255,233,160,0.3)'];
+        for (let i = 0; i < 30; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = 2 + Math.random() * 6;
+            p.style.cssText = `width:${size}px;height:${size}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;background:${pColors[Math.floor(Math.random() * pColors.length)]};--dur:${6 + Math.random() * 10}s;--delay:${Math.random() * 8}s;--op:${0.2 + Math.random() * 0.5};`;
+            particlesEl.appendChild(p);
+        }
+
+        // Petals
+        const petalsEl = document.getElementById('petals');
+        const petalShapes = ['🌸', '🌺', '✿', '❀', '🌹'];
+        function createPetal() {
+            const p = document.createElement('div');
+            p.className = 'petal';
+            p.style.cssText = `left:${Math.random() * 100}%;font-size:${10 + Math.random() * 14}px;animation-duration:${8 + Math.random() * 12}s;animation-delay:${Math.random() * 8}s;--drift:${(Math.random() - 0.5) * 120}px;`;
+            p.textContent = petalShapes[Math.floor(Math.random() * petalShapes.length)];
+            petalsEl.appendChild(p);
+            setTimeout(() => p.remove(), 22000);
+        }
+        setInterval(createPetal, 600);
+        for (let i = 0; i < 8; i++) setTimeout(createPetal, i * 300);
+
+        // Mouse parallax
+        document.addEventListener('mousemove', e => {
+            const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+            const dx = (e.clientX - cx) / cx, dy = (e.clientY - cy) / cy;
+            const lw = document.querySelector('.letter-wrap');
+            lw.style.transform = `translateY(${Math.sin(Date.now() / 1000) * 10 - dy * 12}px) rotateY(${dx * 6}deg) rotateX(${-dy * 4}deg)`;
+        });
+
+        // Click sparkle
+        document.addEventListener('click', e => {
+            for (let i = 0; i < 12; i++) {
+                const spark = document.createElement('div');
+                const angle = (i / 12) * Math.PI * 2;
+                const dist = 30 + Math.random() * 60;
+                spark.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:${3 + Math.random() * 4}px;height:${3 + Math.random() * 4}px;border-radius:50%;background:${Math.random() > 0.5 ? '#c9a84c' : '#e8708a'};pointer-events:none;z-index:999;transition:transform 0.7s cubic-bezier(0,0,0.2,1),opacity 0.7s;`;
+                document.body.appendChild(spark);
+                requestAnimationFrame(() => {
+                    spark.style.transform = `translate(${Math.cos(angle) * dist}px,${Math.sin(angle) * dist}px) scale(0)`;
+                    spark.style.opacity = '0';
+                });
+                setTimeout(() => spark.remove(), 700);
+            }
+        });
+
+        // Quotes — персонализированные для Фарзоны
+        const quotes = [
+            { text: "Ты — это весь мой мир, сложенный в одно имя: Фарзона.", author: "Только для тебя" },
+            { text: "Любить — значит не смотреть друг на друга, а смотреть вместе в одном направлении.", author: "Антуан де Сент-Экзюпери" },
+            { text: "В твоей улыбке — ответ на все вопросы, которые я ещё не успел задать.", author: "Только для тебя" },
+            { text: "Там, где не хватает слов, говорит сердце.", author: "Фёдор Достоевский" },
+            { text: "Фарзона — значит мудрая. И ты мудрее всех, потому что ты умеешь любить.", author: "Только для тебя" },
+            { text: "Быть полностью увиденным кем-то и быть любимым в любом случае — вот что такое любовь.", author: "Элизабет Гилберт" },
+        ];
+
+        let currentQuote = 0;
+        const quoteCard = document.getElementById('quoteCard');
+        const quoteText = document.getElementById('quoteText');
+        const quoteAuthor = document.getElementById('quoteAuthor');
+        const quoteNav = document.getElementById('quoteNav');
+
+        function showQuote(idx) {
+            quoteCard.classList.remove('active');
+            setTimeout(() => {
+                quoteText.textContent = quotes[idx].text;
+                quoteAuthor.textContent = '— ' + quotes[idx].author;
+                quoteCard.classList.add('active');
+                document.querySelectorAll('.q-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+            }, 350);
+        }
+
+        quotes.forEach((_, i) => {
+            const d = document.createElement('div');
+            d.className = 'q-dot' + (i === 0 ? ' active' : '');
+            d.onclick = () => { currentQuote = i; showQuote(i); };
+            quoteNav.appendChild(d);
+        });
+
+        quoteText.textContent = quotes[0].text;
+        quoteAuthor.textContent = '— ' + quotes[0].author;
+
+        quoteCard.addEventListener('click', () => {
+            currentQuote = (currentQuote + 1) % quotes.length;
+            showQuote(currentQuote);
+        });
+
+        setInterval(() => {
+            currentQuote = (currentQuote + 1) % quotes.length;
+            showQuote(currentQuote);
+        }, 6000);
+
+        // Music bars
+        const musicBars = document.getElementById('musicBars');
+        if (musicBars) {
+            const barCount = 18;
+            for (let i = 0; i < barCount; i++) {
+                const b = document.createElement('div');
+                b.className = 'music-bar';
+                const minH = 4 + Math.random() * 8;
+                const maxH = 16 + Math.random() * 28;
+                b.style.cssText = `--bar-min:${minH}px;--bar-max:${maxH}px;--bar-dur:${0.4 + Math.random() * 0.7}s;--bar-delay:${Math.random() * 0.6}s;height:${minH}px;`;
+                musicBars.appendChild(b);
+            }
+        }
+
+        // Riddles — для Фарзоны
+        const riddles = [
+            { q: "Я живу в улыбке одного человека и делаю счастливым другого. Кто я?", a: "Любовь Фарзоны", sub: "она освещает всё" },
+            { q: "Её имя означает мудрость. Но что мудрее всего на свете?", a: "Любящее сердце", sub: "её сердце" },
+            { q: "Чем больше её отдаёшь — тем больше её становится. Что это?", a: "Любовь", sub: "она множится в даре" },
+            { q: "Я невидима, но ощутима. Первое утром — её имя. Последнее ночью — тоже она. Что это?", a: "Мысль о Фарзоне", sub: "всегда и везде" },
+        ];
+
+        const grid = document.getElementById('riddlesGrid');
+        riddles.forEach(r => {
+            const card = document.createElement('div');
+            card.className = 'flip-card';
+            card.innerHTML = `
+                <div class="flip-inner">
+                    <div class="flip-front">
+                        <p class="riddle-q">${r.q}</p>
+                        <p class="riddle-hint">нажми ✦</p>
+                    </div>
+                    <div class="flip-back">
+                        <p class="riddle-a">${r.a}</p>
+                        <p class="riddle-a-sub">${r.sub}</p>
+                    </div>
+                </div>`;
+            card.addEventListener('click', () => card.classList.toggle('flipped'));
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+
+</html>
